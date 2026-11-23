@@ -1,7 +1,7 @@
 {
   "name": "jackhua-antigravity-theme-patch",
-  "version": "5.6.0",
-  "releaseNotes": "新增双通道自动更新提醒（窗内优雅提示卡 + 失效时系统原生弹窗）与一键安全自动升级",
+  "version": "6.0.2",
+  "releaseNotes": "同步船板 v6.0.2（莫兰迪矿石默认界面 + 5 槽位主题/中英切换 + Token 统计多维面板 + 一键自动下载安装字体 + 2,024 条词典），保留双通道自动更新提醒与工字光标修复",
   "minNodeVersion": "22.0.0",
   "fullMetricsNodeVersion": "22.13.0",
   "distribution": {
@@ -11,20 +11,20 @@
   },
   "files": {
     "daemon.mjs": {
-      "sha256": "67e739fc98caa5e4eaee64bdd52c3310a66d5bcd17fa5b2bbbe5d9679784d9df",
-      "bytes": 160202
+      "sha256": "0a0bf46a68d1eeed0b1ea20eafdb61eca67801f42a04b1259af0480916b036d7",
+      "bytes": 281708
     },
     "runtime.js": {
-      "sha256": "8d4255cd11319c8dd946cba00ab6c13862cd46547ef547b3a1d98fde23a15597",
-      "bytes": 183421
+      "sha256": "984382653415740462f99d2527d12b8fe6ee05879acc966a912b07a88ceae844",
+      "bytes": 338617
     },
     "theme.css": {
-      "sha256": "9919bfb4f7348966d2477e0015a4a98a7cc399f53be69fdd79532ef27bc9839e",
-      "bytes": 85751
+      "sha256": "bbe27142de099eb65e9991ecff580bfd7a377e423a7b5382898d76148fd182a9",
+      "bytes": 157967
     },
     "i18n.json": {
-      "sha256": "70a3b7a59b32b471e772f1836d1ef1dd108e5b9aa4597de33e75960bd4af5635",
-      "bytes": 116573
+      "sha256": "5ef6ea763c65fdf9714e1d165ab48941e9a205aa67e40f9d12968254b7b0c6fe",
+      "bytes": 124165
     }
   }
 }
