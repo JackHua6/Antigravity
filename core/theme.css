@@ -4278,3 +4278,8 @@ html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ces-root .ce
 :is(html[data-ag-theme-mode="dark"] body, body.dark) #ag-live-quota-tooltip .ag-qt-bar {
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* 隐藏模型选择器提示框第二行英文说明 ("Applies to /btw and messages sent after this turn") */
+.compact-tooltip > div.text-sm:has(> span + span.opacity-50) > div.opacity-70:last-child {
+  display: none !important;
+}
