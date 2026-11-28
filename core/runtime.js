@@ -6301,6 +6301,179 @@
       }
     });
 
+    const DYNAMIC_TASK_PHRASES = [
+      ['Syntax check, build manifest, install, and verify', '语法检查、构建清单、安装并验证'],
+      ['Install, verify via CDP, and push', '安装、CDP 验证并推送'],
+      ['Directly to see error', '以查看报错'],
+      ['directly to see error', '以查看报错'],
+      ['Syntax check', '语法检查'],
+      ['syntax check', '语法检查'],
+      ['build manifest', '构建清单'],
+      ['for string', '中的字符串'],
+      ['in js files', '在 JS 文件中'],
+      ['from app.asar', '从 app.asar'],
+      ['in app.asar', '在 app.asar'],
+      ['in AppData', '在 AppData 中'],
+      ['model popover', '模型弹窗'],
+      ['slider CSS', '滑块样式'],
+      ['hover tooltips', '悬停提示'],
+      ['quota panel', '配额面板'],
+      ['horizontal bars', '横向进度条'],
+      ['usage row', '用量行'],
+      ['AI Pro ad', 'AI Pro 广告位'],
+      ['title translation', '标题翻译'],
+      ['task list', '任务列表'],
+      ['background tasks', '后台任务'],
+      ['effort slider', '推理等级滑块'],
+      ['quota badge', '配额徽章'],
+      ['color presets', '配色预设'],
+      ['unit tests', '单元测试'],
+      ['git status', 'Git 状态']
+    ];
+    const DYNAMIC_TASK_VERBS = [
+      [/^Inspecting\b/i, '正在检查'],
+      [/^Inspect\b/i, '检查'],
+      [/^Checking\b/i, '正在检查'],
+      [/^Check\b/i, '检查'],
+      [/^Searching\b/i, '正在搜索'],
+      [/^Search\b/i, '搜索'],
+      [/^Finding\b/i, '正在查找'],
+      [/^Find\b/i, '查找'],
+      [/^Listing\b/i, '正在列出'],
+      [/^List\b/i, '列出'],
+      [/^Extracting\b/i, '正在提取'],
+      [/^Extract\b/i, '提取'],
+      [/^Running\b/i, '正在运行'],
+      [/^Run\b/i, '运行'],
+      [/^Installing\b/i, '正在安装'],
+      [/^Install\b/i, '安装'],
+      [/^Verifying\b/i, '正在验证'],
+      [/^Verify\b/i, '验证'],
+      [/^Building\b/i, '正在构建'],
+      [/^Build\b/i, '构建'],
+      [/^Updating\b/i, '正在更新'],
+      [/^Update\b/i, '更新'],
+      [/^Adding\b/i, '正在添加'],
+      [/^Add\b/i, '添加'],
+      [/^Implementing\b/i, '正在实现'],
+      [/^Implement\b/i, '实现'],
+      [/^Separating\b/i, '正在分离'],
+      [/^Separate\b/i, '分离'],
+      [/^Simplifying\b/i, '正在简化'],
+      [/^Simplify\b/i, '简化'],
+      [/^Hiding\b/i, '正在隐藏'],
+      [/^Hide\b/i, '隐藏'],
+      [/^Adapting\b/i, '正在适配'],
+      [/^Adapt\b/i, '适配'],
+      [/^Fetching\b/i, '正在拉取'],
+      [/^Fetch\b/i, '拉取'],
+      [/^Reading\b/i, '正在读取'],
+      [/^Read\b/i, '读取'],
+      [/^Editing\b/i, '正在编辑'],
+      [/^Edit\b/i, '编辑'],
+      [/^Fixing\b/i, '正在修复'],
+      [/^Fix\b/i, '修复'],
+      [/^Testing\b/i, '正在测试'],
+      [/^Test\b/i, '测试'],
+      [/^Pushing\b/i, '正在推送'],
+      [/^Push\b/i, '推送'],
+      [/^Committing\b/i, '正在提交'],
+      [/^Commit\b/i, '提交'],
+      [/^Removing\b/i, '正在移除'],
+      [/^Remove\b/i, '移除'],
+      [/^Cleaning\b/i, '正在清理'],
+      [/^Clean\b/i, '清理'],
+      [/^Preparing\b/i, '正在准备'],
+      [/^Prepare\b/i, '准备']
+    ];
+
+    function translateDynamicTaskTitle(raw) {
+      const s = String(raw || '').trim();
+      if (!s || /[\u4e00-\u9fff]/.test(s)) return s;
+      let out = s;
+      let changed = false;
+      for (let i = 0; i < DYNAMIC_TASK_PHRASES.length; i++) {
+        const [en, zh] = DYNAMIC_TASK_PHRASES[i];
+        if (out.includes(en)) {
+          out = out.split(en).join(zh);
+          changed = true;
+        }
+      }
+      for (let i = 0; i < DYNAMIC_TASK_VERBS.length; i++) {
+        const [re, zh] = DYNAMIC_TASK_VERBS[i];
+        if (re.test(out)) {
+          out = out.replace(re, zh);
+          changed = true;
+          break;
+        }
+      }
+      if (!changed) return s;
+      out = out
+        .replace(/,\s*and\s+/gi, '并')
+        .replace(/\s+and\s+/gi, ' 与 ')
+        .replace(/\s+via\s+/gi, ' 通过 ')
+        .replace(/\s+with\s+/gi, ' · ')
+        .replace(/\s+for\s+/gi, ' ')
+        .replace(/\bcommits\b/gi, '提交')
+        .replace(/\bfiles\b/gi, '文件')
+        .replace(/\bfile\b/gi, '文件')
+        .replace(/\bstring\b/gi, '字符串')
+        .replace(/\berror\b/gi, '错误')
+        .replace(/\bdaemon\b/gi, '守护进程')
+        .replace(/\bmanifest\b/gi, '清单')
+        .replace(/\broot\b/gi, '根目录')
+        .replace(/\banchors\b/gi, '锚点')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      return out;
+    }
+
+    function translateDynamicTaskElements(forceRestore = false) {
+      if (!document.body) return;
+      const els = document.querySelectorAll(
+        'span.agy-hover-label, [data-testid="tool-group-collapsible"] .shimmer-text-content, div.rounded-lg.border span'
+      );
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        if (!el || el.children.length > 0) continue;
+        if (el.closest('[data-markdown-root], pre, code, .monaco-editor, .xterm, #ag-token-analytics-panel')) continue;
+        if (el.matches('div.rounded-lg.border span') && !el.closest('div.rounded-lg.border')?.querySelector('svg')) continue;
+        const cur = (el.textContent || '').trim();
+        if (!cur) continue;
+        if (forceRestore || isUiEnglish()) {
+          if (el.__ag_orig_task_text && cur !== el.__ag_orig_task_text) {
+            el.textContent = el.__ag_orig_task_text;
+          }
+          continue;
+        }
+        if (/[\u4e00-\u9fff]/.test(cur)) continue;
+        const translated = translateDynamicTaskTitle(cur);
+        if (translated && translated !== cur) {
+          if (!el.__ag_orig_task_text) el.__ag_orig_task_text = cur;
+          el.textContent = translated;
+        }
+      }
+    }
+
+    if (window.__ag_dyn_task_timer) {
+      try {
+        clearInterval(window.__ag_dyn_task_timer);
+      } catch (e) {}
+    }
+    window.__ag_dyn_task_timer = setInterval(() => {
+      if (!document.hidden && !isUiEnglish()) translateDynamicTaskElements(false);
+    }, 1500);
+    if (typeof window.__ag_cleanup_fns !== 'undefined' && Array.isArray(window.__ag_cleanup_fns)) {
+      window.__ag_cleanup_fns.push(() => {
+        if (window.__ag_dyn_task_timer) {
+          try {
+            clearInterval(window.__ag_dyn_task_timer);
+          } catch (e) {}
+          window.__ag_dyn_task_timer = null;
+        }
+      });
+    }
+
     function applyI18nDomState() {
       if (!document.body) return;
       if (isUiEnglish()) {
@@ -6322,9 +6495,11 @@
           } catch (e) {}
         }
         restoreAllTranslations(document.body);
+        translateDynamicTaskElements(true);
       } else {
         try {
           scanAndTranslate(document.body);
+          translateDynamicTaskElements(false);
         } catch (e) {}
         if (window.__ag_i18n_observer) {
           try {
