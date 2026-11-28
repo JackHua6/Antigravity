@@ -3839,3 +3839,356 @@ html[data-ag-dark-preset="claude-warm"]:not([data-ag-preset="native"]) body.them
 :is(html[data-ag-dark-preset="claude-warm"][data-ag-theme-mode="dark"] body, html[data-ag-dark-preset="claude-warm"] body.dark) #ag-update-toast .ag-upd-btn-primary {
   background-color: #D97757 !important;
 }
+
+
+/* ============================================================================
+ * 12. Obsidian Prism 4 套扩展配色（独立作用域，零覆盖原有莫兰迪/Absolutely/暖纸深色）
+ * ============================================================================ */
+
+/* 扩展白天 1：白昼冷晶 (crystal) */
+html:not([data-ag-theme-mode="dark"])[data-ag-preset="crystal"],
+html:not([data-ag-theme-mode="dark"])[data-ag-preset="crystal"] body:not(.dark) {
+  --background: #F4F7FB !important;
+  --body-background: #F4F7FB !important;
+  --content: #F4F7FB !important;
+  --shell: #F4F7FB !important;
+  --sidebar: #E8EEF6 !important;
+  --vscode-sideBar-background: #E8EEF6 !important;
+  --sidebar-secondary: #DCE5F2 !important;
+  --sidebar-muted: #E3EAF4 !important;
+  --sidebar-border: rgba(15, 23, 42, 0.11) !important;
+  --card: #FFFFFF !important;
+  --card-border: rgba(15, 23, 42, 0.15) !important;
+  --card-edge: rgba(15, 23, 42, 0.12) !important;
+  --sash-line: rgba(15, 23, 42, 0.12) !important;
+  --border: rgba(15, 23, 42, 0.11) !important;
+  --secondary: #E9EFF8 !important;
+  --muted: #ECF1F9 !important;
+  --foreground: #0F172A !important;
+  --secondary-foreground: #334155 !important;
+  --muted-foreground: #4B5B73 !important;
+  --placeholder: #64748B !important;
+  --primary: #2563EB !important;
+  --primary-foreground: #FFFFFF !important;
+  --link: #1D4ED8 !important;
+  --color-link: #1D4ED8 !important;
+  --cta: #2563EB !important;
+  --glass: #FFFFFF !important;
+  --glass-border: rgba(15, 23, 42, 0.14) !important;
+  --onyx-frame: #DCE5F2 !important;
+  --onyx-well: #E8EEF6 !important;
+  --onyx-raised: #FFFFFF !important;
+  --onyx-selected: #DCE5F2 !important;
+  --onyx-key: #FFFFFF !important;
+  --ag-composer-tray-bg: #E8EEF6;
+  --ag-composer-card-bg: #FFFFFF;
+}
+
+/* 扩展白天 2：暖白画册 (alabaster) */
+html:not([data-ag-theme-mode="dark"])[data-ag-preset="alabaster"],
+html:not([data-ag-theme-mode="dark"])[data-ag-preset="alabaster"] body:not(.dark) {
+  --background: #F6F4EE !important;
+  --body-background: #F6F4EE !important;
+  --content: #F6F4EE !important;
+  --shell: #F6F4EE !important;
+  --sidebar: #EBE6DC !important;
+  --vscode-sideBar-background: #EBE6DC !important;
+  --sidebar-secondary: #E0D9CC !important;
+  --sidebar-muted: #E6E0D4 !important;
+  --sidebar-border: rgba(42, 32, 20, 0.12) !important;
+  --card: #FFFFFF !important;
+  --card-border: rgba(42, 32, 20, 0.155) !important;
+  --card-edge: rgba(42, 32, 20, 0.12) !important;
+  --sash-line: rgba(42, 32, 20, 0.12) !important;
+  --border: rgba(42, 32, 20, 0.115) !important;
+  --secondary: #EFECE3 !important;
+  --muted: #F1EEE6 !important;
+  --foreground: #1C1814 !important;
+  --secondary-foreground: #3F3830 !important;
+  --muted-foreground: #574F45 !important;
+  --placeholder: #7D7366 !important;
+  --primary: #C25934 !important;
+  --primary-foreground: #FFFDF9 !important;
+  --link: #B54D28 !important;
+  --color-link: #B54D28 !important;
+  --cta: #C25934 !important;
+  --glass: #FFFFFF !important;
+  --glass-border: rgba(42, 32, 20, 0.14) !important;
+  --onyx-frame: #E0D9CC !important;
+  --onyx-well: #EBE6DC !important;
+  --onyx-raised: #FFFFFF !important;
+  --onyx-selected: #E0D9CC !important;
+  --onyx-key: #FFFFFF !important;
+  --ag-composer-tray-bg: #EBE6DC;
+  --ag-composer-card-bg: #FFFFFF;
+}
+
+/* 扩展黑夜 1：深空黑曜 (obsidian) */
+html[data-ag-dark-preset="obsidian"][data-ag-theme-mode="dark"],
+html[data-ag-dark-preset="obsidian"][data-ag-theme-mode="dark"] body,
+html[data-ag-dark-preset="obsidian"] body.dark,
+html[data-ag-dark-preset="obsidian"] body.theme-dark,
+html[data-ag-dark-preset="obsidian"][data-ag-preset] body.dark {
+  --background: #0B0B0E !important;
+  --body-background: #0B0B0E !important;
+  --content: #0E0E11 !important;
+  --shell: #0B0B0E !important;
+  --sidebar: #09090B !important;
+  --vscode-sideBar-background: #09090B !important;
+  --sidebar-secondary: #141418 !important;
+  --sidebar-muted: #111115 !important;
+  --sidebar-border: rgba(218, 228, 255, 0.068) !important;
+  --card: #141418 !important;
+  --card-border: rgba(218, 228, 255, 0.068) !important;
+  --card-edge: rgba(218, 228, 255, 0.068) !important;
+  --sash-line: rgba(218, 228, 255, 0.068) !important;
+  --border: rgba(218, 228, 255, 0.052) !important;
+  --secondary: #1C1C22 !important;
+  --muted: #141418 !important;
+  --foreground: #F2F2F5 !important;
+  --secondary-foreground: #C4C4CE !important;
+  --muted-foreground: #8A8A98 !important;
+  --placeholder: #6E6E7C !important;
+  --primary: #669DF6 !important;
+  --primary-foreground: #0B0B0E !important;
+  --link: #8AB4F8 !important;
+  --color-link: #8AB4F8 !important;
+  --cta: #669DF6 !important;
+  --glass: #141418 !important;
+  --glass-border: rgba(218, 228, 255, 0.09) !important;
+  --onyx-frame: #09090B !important;
+  --onyx-well: #0E0E11 !important;
+  --onyx-raised: #141418 !important;
+  --onyx-selected: #1C1C22 !important;
+  --onyx-key: #24242C !important;
+  --ag-composer-tray-bg: #09090B;
+  --ag-composer-card-bg: #141418;
+}
+
+/* 扩展黑夜 2：暖炭玄岩 (warm) */
+html[data-ag-dark-preset="warm"][data-ag-theme-mode="dark"],
+html[data-ag-dark-preset="warm"][data-ag-theme-mode="dark"] body,
+html[data-ag-dark-preset="warm"] body.dark,
+html[data-ag-dark-preset="warm"] body.theme-dark,
+html[data-ag-dark-preset="warm"][data-ag-preset] body.dark {
+  --background: #141413 !important;
+  --body-background: #141413 !important;
+  --content: #141413 !important;
+  --shell: #141413 !important;
+  --sidebar: #10100F !important;
+  --vscode-sideBar-background: #10100F !important;
+  --sidebar-secondary: #1B1A18 !important;
+  --sidebar-muted: #171614 !important;
+  --sidebar-border: rgba(245, 240, 230, 0.078) !important;
+  --card: #1B1A18 !important;
+  --card-border: rgba(245, 240, 230, 0.078) !important;
+  --card-edge: rgba(245, 240, 230, 0.078) !important;
+  --sash-line: rgba(245, 240, 230, 0.078) !important;
+  --border: rgba(245, 240, 230, 0.056) !important;
+  --secondary: #22201D !important;
+  --muted: #1B1A18 !important;
+  --foreground: #F2EFE9 !important;
+  --secondary-foreground: #CEC8BC !important;
+  --muted-foreground: #A39E93 !important;
+  --placeholder: #78736A !important;
+  --primary: #D97757 !important;
+  --primary-foreground: #FFFBF2 !important;
+  --link: #E59377 !important;
+  --color-link: #E59377 !important;
+  --cta: #D97757 !important;
+  --glass: #1B1A18 !important;
+  --glass-border: rgba(245, 240, 230, 0.09) !important;
+  --onyx-frame: #10100F !important;
+  --onyx-well: #141413 !important;
+  --onyx-raised: #1B1A18 !important;
+  --onyx-selected: #22201D !important;
+  --onyx-key: #2A2824 !important;
+  --ag-composer-tray-bg: #10100F;
+  --ag-composer-card-bg: #1B1A18;
+}
+
+/* 外观胶囊扩展槽位排序与激活态（第 6-9 格） */
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ag-prism-btn="crystal"] { order: 6; }
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ag-prism-btn="alabaster"] { order: 7; }
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ag-prism-btn="obsidian"] { order: 8; }
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ag-prism-btn="warm"] { order: 9; }
+
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"][data-ag-active-slot="crystal"] > button[data-ag-prism-btn="crystal"],
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"][data-ag-active-slot="alabaster"] > button[data-ag-prism-btn="alabaster"],
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"][data-ag-active-slot="obsidian"] > button[data-ag-prism-btn="obsidian"],
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"][data-ag-active-slot="warm"] > button[data-ag-prism-btn="warm"] {
+  background-color: var(--card, #FFFFFF) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--primary, #D97757) inset !important;
+}
+
+/* ============================================================================
+ * 13. Claude 风格 5h/周额度指示器 + Codex 推理滑块（Absolutely 主题专属适配）
+ * ============================================================================ */
+
+.ag-live-quota-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  background: rgba(166, 66, 41, 0.075);
+  color: #7A5C52;
+  border: 1px solid rgba(166, 66, 41, 0.14);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ag-live-quota-badge[data-ag-quota-level="warn"] {
+  background: rgba(180, 83, 9, 0.10);
+  color: #B45309;
+  border-color: rgba(180, 83, 9, 0.24);
+}
+
+.ag-live-quota-badge[data-ag-quota-level="crit"] {
+  background: rgba(220, 38, 38, 0.10);
+  color: #DC2626;
+  border-color: rgba(220, 38, 38, 0.28);
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ag-live-quota-badge {
+  background: #F4EFE6 !important;
+  color: #6B5B51 !important;
+  border-color: rgba(166, 66, 41, 0.18) !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ag-live-quota-badge[data-ag-quota-level="warn"] {
+  background: #FDF3E7 !important;
+  color: #B45309 !important;
+  border-color: rgba(180, 83, 9, 0.28) !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ag-live-quota-badge[data-ag-quota-level="crit"] {
+  background: #FDECEC !important;
+  color: #C53030 !important;
+  border-color: rgba(197, 48, 48, 0.28) !important;
+}
+
+:is(html[data-ag-theme-mode="dark"] body, body.dark) .ag-live-quota-badge {
+  background: rgba(255, 255, 255, 0.06);
+  color: #B8BCC8;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:is(html[data-ag-theme-mode="dark"] body, body.dark) .ag-live-quota-badge[data-ag-quota-level="warn"] {
+  background: rgba(245, 158, 11, 0.14);
+  color: #FBBF24;
+  border-color: rgba(245, 158, 11, 0.30);
+}
+
+:is(html[data-ag-theme-mode="dark"] body, body.dark) .ag-live-quota-badge[data-ag-quota-level="crit"] {
+  background: rgba(248, 113, 113, 0.15);
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+/* Tooltip 配额明细区 */
+#ag-live-metrics-tooltip .ag-tt-quota-section .ag-tt-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--primary, #D97757);
+  opacity: 0.9;
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-pri {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.4;
+  background: rgba(217, 119, 87, 0.14);
+  color: var(--primary, #D97757);
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-v {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-bar {
+  display: inline-block;
+  width: 52px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(120, 113, 108, 0.18);
+  overflow: hidden;
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary, #D97757);
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-v[data-level="warn"] .ag-tt-quota-bar > i {
+  background: #D97706;
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-v[data-level="crit"] .ag-tt-quota-bar > i {
+  background: #DC2626;
+}
+
+#ag-live-metrics-tooltip .ag-tt-quota-eta {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+/* Codex 推理等级滑块（适配 Absolutely 及全主题 Tokens） */
+.ces-ag-section {
+  border-top-color: var(--border, rgba(31, 30, 29, 0.10)) !important;
+}
+
+.ces-ag-label,
+.ces-ag-title {
+  color: var(--foreground, #1F1E1D) !important;
+}
+
+.ces-ag-badge,
+.ces-ag-hint {
+  color: var(--muted-foreground, #6B655D) !important;
+}
+
+[data-testid="orchestrator-effort-bar"] {
+  background: var(--secondary, #F3F1EA) !important;
+  border-color: var(--border, rgba(31, 30, 29, 0.12)) !important;
+}
+
+[data-testid="orchestrator-effort-bar"] .ces-ag-thumb {
+  background: var(--card, #FFFFFF) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(217, 119, 87, 0.25) !important;
+}
+
+[data-testid="orchestrator-effort-bar"] button[aria-pressed="true"],
+[data-testid="orchestrator-effort-bar"] button[data-active="true"] {
+  color: var(--primary, #D97757) !important;
+  font-weight: 600 !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) [data-testid="orchestrator-effort-bar"] {
+  background: #F4EFE6 !important;
+  border-color: rgba(166, 66, 41, 0.16) !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) [data-testid="orchestrator-effort-bar"] .ces-ag-thumb {
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.10), 0 0 0 1px rgba(217, 119, 87, 0.35) !important;
+}

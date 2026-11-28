@@ -1,7 +1,7 @@
 {
   "name": "jackhua-antigravity-theme-patch",
-  "version": "6.0.2",
-  "releaseNotes": "同步船板 v6.0.2（莫兰迪矿石默认界面 + 5 槽位主题/中英切换 + Token 统计多维面板 + 一键自动下载安装字体 + 2,024 条词典），保留双通道自动更新提醒与工字光标修复",
+  "version": "6.1.0",
+  "releaseNotes": "v6.1.0：新增 Obsidian Prism 4 套配色（白昼冷晶/暖白画册/深空黑曜/暖炭玄岩，保留全部原有配色）、Codex 风格推理等级快捷滑块、Claude 逻辑 5h/周模型配额实时显示，并深度适配 Absolutely 主题",
   "minNodeVersion": "22.0.0",
   "fullMetricsNodeVersion": "22.13.0",
   "distribution": {
@@ -11,20 +11,24 @@
   },
   "files": {
     "daemon.mjs": {
-      "sha256": "0a0bf46a68d1eeed0b1ea20eafdb61eca67801f42a04b1259af0480916b036d7",
-      "bytes": 281708
+      "sha256": "e1f1b6861da12bb50f4759ee90eaf214d1f80cc9b0b5015391fb322b5d50f63f",
+      "bytes": 282306
     },
     "runtime.js": {
-      "sha256": "984382653415740462f99d2527d12b8fe6ee05879acc966a912b07a88ceae844",
-      "bytes": 338617
+      "sha256": "91b0b34db2fd75b03c54e8f4e2580f6ad99789db0c90c42edebde75c0f0ec595",
+      "bytes": 355411
     },
     "theme.css": {
-      "sha256": "bbe27142de099eb65e9991ecff580bfd7a377e423a7b5382898d76148fd182a9",
-      "bytes": 157967
+      "sha256": "e6889d6e8769c3f5a769b674bf6a5f3b0474ece936a6542a2eea0337883766ce",
+      "bytes": 170803
     },
     "i18n.json": {
       "sha256": "5ef6ea763c65fdf9714e1d165ab48941e9a205aa67e40f9d12968254b7b0c6fe",
       "bytes": 124165
+    },
+    "effort-slider.js": {
+      "sha256": "fa0dcb0a706bfe952e03cabf3ad64088cac878cde910290e598ee4f77157877c",
+      "bytes": 156802
     }
   }
 }

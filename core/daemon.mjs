@@ -488,7 +488,7 @@ function resolveActiveChannelEndpoints(channelMode = 'auto', userCfg = {}) {
 // ============================================================================
 // 2. 动态构建注入载荷（支持 core/ + user/ 实时合并与热更新签名）
 // ============================================================================
-const BASE_VERSION = '20261123-v6.0.2';
+const BASE_VERSION = '20261128-v6.1.0';
 let cachedBundleSig = '';
 let cachedInjectScript = '';
 let cachedIframeInjectScript = '';
@@ -543,6 +543,8 @@ let activeConfig = {
   modules: {
     i18n: true,
     metrics: true,
+    quotaIndicator: true,
+    effortSlider: true,
     tokenAnalytics: true,
     composerWaxSeal: true,
     deadlockHealer: true,
@@ -588,6 +590,12 @@ function normalizeDarkPresetValue(rawVal) {
   if (s === 'claude-warm' || s === 'warm-paper-night' || s === 'claude-night' || s === '暖炭') {
     return 'claude-warm';
   }
+  if (s === 'obsidian' || s === '深空黑曜') {
+    return 'obsidian';
+  }
+  if (s === 'warm' || s === 'obsidian-warm' || s === '暖炭玄岩') {
+    return 'warm';
+  }
   return 'onyx';
 }
 
@@ -602,6 +610,12 @@ function normalizeLightPresetValue(rawVal) {
   }
   if (s === 'vintage-deep' || s === 'absoulutely-chuanban' || s === '复古深色') {
     return 'vintage-deep';
+  }
+  if (s === 'crystal' || s === '白昼冷晶') {
+    return 'crystal';
+  }
+  if (s === 'alabaster' || s === '暖白画册') {
+    return 'alabaster';
   }
   return 'morandi';
 }
@@ -1094,12 +1108,14 @@ function rebuildBundleIfNeeded(opts = {}) {
 
   const customJs = !SAFE_MODE && modules.customJs ? readTextSafe(path.join(USER_DIR, 'custom.js'), '') : '';
   const runtimeTemplate = readTextSafe(path.join(CORE_DIR, 'runtime.js'), '');
+  const effortSliderCode = modules.effortSlider !== false ? readTextSafe(path.join(CORE_DIR, 'effort-slider.js'), '') : '';
 
   const { i18n: _omitI18nFromHash, ...hashModules } = modules;
   const hash = crypto
     .createHash('sha256')
     .update(String(enabled))
     .update(runtimeTemplate)
+    .update(effortSliderCode)
     .update(baseCss)
     .update(customCss)
     .update(JSON.stringify(mergedDict))
@@ -1168,6 +1184,7 @@ function rebuildBundleIfNeeded(opts = {}) {
       themeVars,
       darkThemeVars
     },
+    effortSliderCode,
     customJs
   };
 
@@ -1176,9 +1193,10 @@ function rebuildBundleIfNeeded(opts = {}) {
   // Swarm 等跨进程子 iframe 永不承载设置弹窗，固定裁剪 Token 统计 CSS+JS（单 iframe 立减 ~100 KB，且保持同一 version 哈希）
   const iframeCss = baseCss.replace(RE_STRIP_TA_CSS, '');
   const iframeRuntime = runtimeTemplate.replace(RE_STRIP_TA_JS, '');
-  const iframeModules = Object.assign({}, modules, { tokenAnalytics: false });
+  const iframeModules = Object.assign({}, modules, { tokenAnalytics: false, effortSlider: false });
   const iframePayload = Object.assign({}, bootPayload, {
     cssText: iframeCss,
+    effortSliderCode: '',
     modules: iframeModules,
     config: Object.assign({}, bootPayload.config, { modules: iframeModules })
   });

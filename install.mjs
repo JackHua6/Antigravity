@@ -170,7 +170,7 @@ function resolveDefaultTargetDir() {
 // ============================================================================
 function buildManifest(baseDir = __dirname) {
   const coreDir = path.join(baseDir, 'core');
-  const files = ['daemon.mjs', 'runtime.js', 'theme.css', 'i18n.json'];
+  const files = ['daemon.mjs', 'runtime.js', 'theme.css', 'i18n.json', 'effort-slider.js'];
   const entries = {};
   for (const name of files) {
     const p = path.join(coreDir, name);
@@ -185,8 +185,8 @@ function buildManifest(baseDir = __dirname) {
   }
   const manifest = {
     name: 'jackhua-antigravity-theme-patch',
-    version: '6.0.2',
-    releaseNotes: '同步船板 v6.0.2（莫兰迪矿石默认界面 + 5 槽位主题/中英切换 + Token 统计多维面板 + 一键自动下载安装字体 + 2,024 条词典），保留双通道自动更新提醒与工字光标修复',
+    version: '6.1.0',
+    releaseNotes: 'v6.1.0：新增 Obsidian Prism 4 套配色（白昼冷晶/暖白画册/深空黑曜/暖炭玄岩，保留全部原有配色）、Codex 风格推理等级快捷滑块、Claude 逻辑 5h/周模型配额实时显示，并深度适配 Absolutely 主题',
     minNodeVersion: '22.0.0',
     fullMetricsNodeVersion: '22.13.0',
     distribution: {
