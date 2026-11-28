@@ -6447,27 +6447,46 @@
 
     function translateDynamicTaskElements(forceRestore = false) {
       if (!document.body) return;
+      const toFetch = [];
+      const seenFetch = new Set();
+      const now = Date.now();
+      const queueFetch = (orig) => {
+        if (!orig || seenFetch.has(orig)) return;
+        if (!titleRequestedAt[orig] || now - titleRequestedAt[orig] > 30000) {
+          titleRequestedAt[orig] = now;
+          seenFetch.add(orig);
+          toFetch.push(orig);
+        }
+      };
+
       const els = document.querySelectorAll(
-        'span.agy-hover-label, [data-testid="tool-group-collapsible"] .shimmer-text-content, div.rounded-lg.border span'
+        'span.agy-hover-label, [data-testid="tool-group-collapsible"] .shimmer-text-content, [data-testid="step-plan-item"] span'
       );
       for (let i = 0; i < els.length; i++) {
         const el = els[i];
         if (!el || el.children.length > 0) continue;
         if (el.closest('[data-markdown-root], pre, code, .monaco-editor, .xterm, #ag-token-analytics-panel')) continue;
-        if (el.matches('div.rounded-lg.border span') && !el.closest('div.rounded-lg.border')?.querySelector('svg')) continue;
         const cur = (el.textContent || '').trim();
         if (!cur) continue;
+        const orig = el.__ag_orig_task_text || cur;
         if (forceRestore || isUiEnglish()) {
           if (el.__ag_orig_task_text && cur !== el.__ag_orig_task_text) {
             el.textContent = el.__ag_orig_task_text;
           }
           continue;
         }
-        if (/[\u4e00-\u9fff]/.test(cur)) continue;
-        const translated = translateDynamicTaskTitle(cur);
-        if (translated && translated !== cur) {
-          if (!el.__ag_orig_task_text) el.__ag_orig_task_text = cur;
-          el.textContent = translated;
+        if (/[\u4e00-\u9fff]/.test(orig) || !/[A-Za-z]{3,}/.test(orig)) continue;
+        const cached = titleCache[orig];
+        if (cached && cached !== cur) {
+          if (!el.__ag_orig_task_text) el.__ag_orig_task_text = orig;
+          el.textContent = cached;
+        } else if (!cached) {
+          const quick = translateDynamicTaskTitle(orig);
+          if (quick && quick !== cur) {
+            if (!el.__ag_orig_task_text) el.__ag_orig_task_text = orig;
+            el.textContent = quick;
+          }
+          queueFetch(orig);
         }
       }
 
@@ -6475,8 +6494,6 @@
       const convEls = document.querySelectorAll(
         '[data-testid="conversation-row-sidebar"] span.truncate, [data-testid="conversation-row-history"] span.truncate'
       );
-      const toFetch = [];
-      const now = Date.now();
       for (let i = 0; i < convEls.length; i++) {
         const el = convEls[i];
         if (!el || el.children.length > 0) continue;
@@ -6493,9 +6510,8 @@
         if (cached && cached !== cur) {
           if (!el.__ag_orig_task_text) el.__ag_orig_task_text = cur;
           el.textContent = cached;
-        } else if (!titleRequestedAt[cur] || now - titleRequestedAt[cur] > 30000) {
-          titleRequestedAt[cur] = now;
-          toFetch.push(cur);
+        } else if (!cached) {
+          queueFetch(cur);
         }
       }
       if (toFetch.length > 0 && typeof window.__agTranslateTitles === 'function') {
