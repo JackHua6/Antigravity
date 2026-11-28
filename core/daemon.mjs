@@ -489,6 +489,98 @@ function resolveActiveChannelEndpoints(channelMode = 'auto', userCfg = {}) {
 // 2. 动态构建注入载荷（支持 core/ + user/ 实时合并与热更新签名）
 // ============================================================================
 const BASE_VERSION = '20261128-v6.1.0';
+
+const TITLE_CACHE_PATH = path.join(USER_DIR, 'title-cache.json');
+let titleTranslationCache = null;
+let titleCacheSaveTimer = null;
+
+function getTitleTranslationCache() {
+  if (!titleTranslationCache) {
+    titleTranslationCache = readJsonSafe(TITLE_CACHE_PATH, {}) || {};
+    if (typeof titleTranslationCache !== 'object' || Array.isArray(titleTranslationCache)) {
+      titleTranslationCache = {};
+    }
+  }
+  return titleTranslationCache;
+}
+
+function scheduleSaveTitleCache() {
+  if (SAFE_MODE || titleCacheSaveTimer) return;
+  titleCacheSaveTimer = setTimeout(() => {
+    titleCacheSaveTimer = null;
+    try {
+      const cache = getTitleTranslationCache();
+      const keys = Object.keys(cache);
+      if (keys.length > 800) {
+        const trimmed = {};
+        for (const k of keys.slice(-600)) trimmed[k] = cache[k];
+        titleTranslationCache = trimmed;
+      }
+      fs.mkdirSync(USER_DIR, { recursive: true });
+      atomicWriteTextFileSync(`${TITLE_CACHE_PATH}.tmp-${process.pid}`, TITLE_CACHE_PATH, JSON.stringify(titleTranslationCache, null, 2));
+    } catch {}
+  }, 800);
+}
+
+async function translateSingleTitleViaGoogle(text) {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=${encodeURIComponent(text)}`;
+  const ac = new AbortController();
+  const tid = setTimeout(() => ac.abort(), 5000);
+  try {
+    const res = await fetch(url, { signal: ac.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
+    const translated = data[0].map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : '')).join('').trim();
+    return translated || null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
+async function handleTranslateTitlesRequest(rawPayload, send) {
+  try {
+    const items = JSON.parse(String(rawPayload || '[]'));
+    if (!Array.isArray(items) || items.length === 0) return;
+    const cache = getTitleTranslationCache();
+    const out = {};
+    const pending = [];
+    for (const raw of items.slice(0, 40)) {
+      const text = String(raw || '').trim();
+      if (!text || /[\u4e00-\u9fff]/.test(text)) continue;
+      if (typeof cache[text] === 'string' && cache[text]) {
+        out[text] = cache[text];
+      } else {
+        pending.push(text);
+      }
+    }
+    if (pending.length > 0) {
+      let idx = 0;
+      const worker = async () => {
+        while (idx < pending.length) {
+          const text = pending[idx++];
+          const zh = await translateSingleTitleViaGoogle(text);
+          if (zh && zh !== text) {
+            cache[text] = zh;
+            out[text] = zh;
+          }
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (Object.keys(out).length > 0) {
+        scheduleSaveTitleCache();
+      }
+    }
+    if (Object.keys(out).length > 0 && typeof send === 'function') {
+      await send('Runtime.evaluate', {
+        expression: `window.__agApplyTitleTranslations && window.__agApplyTitleTranslations(${JSON.stringify(out)})`,
+        returnByValue: false
+      }).catch(() => {});
+    }
+  } catch {}
+}
 let cachedBundleSig = '';
 let cachedInjectScript = '';
 let cachedIframeInjectScript = '';
@@ -5704,6 +5796,7 @@ function attachTarget(target, endpoint) {
             await send('Runtime.addBinding', { name: '__agRequestTokenAnalytics' });
             await send('Runtime.addBinding', { name: '__agTriggerSelfUpdate' });
             await send('Runtime.addBinding', { name: '__agDismissUpdate' });
+            await send('Runtime.addBinding', { name: '__agTranslateTitles' });
           }
         }
         if (ws.readyState !== WebSocket.OPEN || nonHostSettled) {
@@ -5930,6 +6023,13 @@ function attachTarget(target, endpoint) {
               return;
             }
             dismissUpdateVersion(msg.params.payload);
+            return;
+          }
+          if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === '__agTranslateTitles') {
+            if (!hostConfirmed || target.type !== 'page' || !activeConfig.enabled) {
+              return;
+            }
+            void handleTranslateTitlesRequest(msg.params.payload, send);
             return;
           }
           if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === '__agSetLightPreset') {

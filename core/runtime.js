@@ -6428,6 +6428,23 @@
       return out;
     }
 
+    const titleCache = (window.__ag_title_cache = window.__ag_title_cache || Object.create(null));
+    const titleRequestedAt = (window.__ag_title_req_at = window.__ag_title_req_at || Object.create(null));
+
+    window.__agApplyTitleTranslations = (map) => {
+      if (!map || typeof map !== 'object' || isUiEnglish()) return;
+      let updated = false;
+      for (const [k, v] of Object.entries(map)) {
+        if (typeof v === 'string' && v.trim()) {
+          titleCache[k] = v.trim();
+          updated = true;
+        }
+      }
+      if (updated) {
+        translateDynamicTaskElements(false);
+      }
+    };
+
     function translateDynamicTaskElements(forceRestore = false) {
       if (!document.body) return;
       const els = document.querySelectorAll(
@@ -6452,6 +6469,39 @@
           if (!el.__ag_orig_task_text) el.__ag_orig_task_text = cur;
           el.textContent = translated;
         }
+      }
+
+      // 左侧「对话管理」历史会话标题自动汉化（走守护进程缓存 + Google 免费翻译，切换回英文可无损还原）
+      const convEls = document.querySelectorAll(
+        '[data-testid="conversation-row-sidebar"] span.truncate, [data-testid="conversation-row-history"] span.truncate'
+      );
+      const toFetch = [];
+      const now = Date.now();
+      for (let i = 0; i < convEls.length; i++) {
+        const el = convEls[i];
+        if (!el || el.children.length > 0) continue;
+        const cur = (el.textContent || '').trim();
+        if (!cur) continue;
+        if (forceRestore || isUiEnglish()) {
+          if (el.__ag_orig_task_text && cur !== el.__ag_orig_task_text) {
+            el.textContent = el.__ag_orig_task_text;
+          }
+          continue;
+        }
+        if (/[\u4e00-\u9fff]/.test(cur) || !/[A-Za-z]{3,}/.test(cur)) continue;
+        const cached = titleCache[cur];
+        if (cached && cached !== cur) {
+          if (!el.__ag_orig_task_text) el.__ag_orig_task_text = cur;
+          el.textContent = cached;
+        } else if (!titleRequestedAt[cur] || now - titleRequestedAt[cur] > 30000) {
+          titleRequestedAt[cur] = now;
+          toFetch.push(cur);
+        }
+      }
+      if (toFetch.length > 0 && typeof window.__agTranslateTitles === 'function') {
+        try {
+          window.__agTranslateTitles(JSON.stringify(toFetch.slice(0, 40)));
+        } catch (e) {}
       }
     }
 
