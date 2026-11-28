@@ -3824,24 +3824,100 @@
     };
   }
 
-  function buildQuotaTooltipSection(q) {
-    if (!q) return '';
-    const title = isUiEnglish() ? `Model Quota · ${q.groupName}` : `模型配额 · ${q.groupName}`;
-    const priorityNote = q.useWeekly
-      ? isUiEnglish()
-        ? 'Priority: Weekly (< 5h)'
-        : '当前优先：周额度（低于 5h）'
-      : isUiEnglish()
-        ? 'Priority: 5h Window'
-        : '当前优先：5h 额度';
-    const rowHtml = (label, pct, eta, isActive) => {
-      if (pct === null) return '';
-      const cls = pct <= 10 ? 'crit' : pct <= 30 ? 'warn' : 'ok';
-      const etaTxt = eta ? (isUiEnglish() ? ` · ${eta}` : ` · ${eta}后重置`) : '';
-      const activeTag = isActive ? `<span class="ag-tt-quota-pri">${isUiEnglish() ? 'Shown' : '主显'}</span>` : '';
-      return `<div class="ag-tt-row ag-tt-quota-row"><span class="ag-tt-k">${label}${activeTag}</span><span class="ag-tt-v ag-tt-quota-v" data-level="${cls}"><span class="ag-tt-quota-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span class="ag-tt-quota-eta">${etaTxt}</span></span></div>`;
-    };
-    return `<div class="ag-tt-section ag-tt-quota-section"><div class="ag-tt-title"><span>${title}</span><span class="ag-tt-quota-sub">${priorityNote}</span></div>${rowHtml(isUiEnglish() ? '5h Quota' : '5小时额度', q.pct5h, q.eta5h, !q.useWeekly)}${rowHtml(isUiEnglish() ? 'Weekly' : '每周额度', q.pctWeekly, q.etaWeekly, q.useWeekly)}</div>`;
+  function formatQuotaGroupTitle(rawName) {
+    const s = String(rawName || '').trim();
+    if (!isUiEnglish()) {
+      if (/^gemini\s*models?$/i.test(s)) return 'Gemini 模型';
+      if (/claude.*gpt/i.test(s)) return 'Claude 与 GPT 模型';
+    }
+    return s || 'Model Quota';
+  }
+
+  function buildQuotaTooltipSection() {
+    const groups = Array.isArray(quotaState.groups) ? quotaState.groups : [];
+    if (groups.length === 0) return '';
+    const headTitle = isUiEnglish() ? 'Quota' : '用量限额';
+    const blocks = [];
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i];
+      if (!g || !Array.isArray(g.buckets)) continue;
+      const b5h = g.buckets.find((b) => b && (b.window === '5h' || /5h/i.test(String(b.bucketId || ''))));
+      const bWeekly = g.buckets.find((b) => b && (b.window === 'weekly' || /weekly|7d|week/i.test(String(b.bucketId || ''))));
+      const rem5h = extractBucketRem(b5h);
+      const remWeekly = extractBucketRem(bWeekly);
+      if (rem5h === null && remWeekly === null) continue;
+      const pct5h = rem5h !== null ? Math.max(0, Math.min(100, Math.round(rem5h * 100))) : null;
+      const pctWeekly = remWeekly !== null ? Math.max(0, Math.min(100, Math.round(remWeekly * 100))) : null;
+      const rowHtml = (label, pct, eta) => {
+        if (pct === null) return '';
+        const cls = pct <= 10 ? 'crit' : pct <= 30 ? 'warn' : 'ok';
+        const etaTxt = eta ? (isUiEnglish() ? `${eta} left` : `${eta}后重置`) : '';
+        return `<div class="ag-qt-row"><div class="ag-qt-row-top"><span class="ag-qt-label">${label}</span><span class="ag-qt-pct" data-level="${cls}">${pct}%</span></div><div class="ag-qt-bar" data-level="${cls}"><i style="width:${pct}%"></i></div>${etaTxt ? `<div class="ag-qt-eta">${etaTxt}</div>` : ''}</div>`;
+      };
+      blocks.push(
+        `<div class="ag-qt-group"><div class="ag-qt-group-title">${formatQuotaGroupTitle(g.displayName)}</div>${rowHtml(
+          isUiEnglish() ? '5h Limit' : '5 小时限额',
+          pct5h,
+          formatQuotaEta(b5h?.resetTime)
+        )}${rowHtml(isUiEnglish() ? 'Weekly Limit' : '每周限额', pctWeekly, formatQuotaEta(bWeekly?.resetTime))}</div>`
+      );
+    }
+    if (blocks.length === 0) return '';
+    return `<div class="ag-qt-header">${headTitle}</div>${blocks.join('')}`;
+  }
+
+  function clearQuotaTooltipHideTimer() {
+    if (window.__ag_quota_tt_hide_timer) {
+      try {
+        clearTimeout(window.__ag_quota_tt_hide_timer);
+      } catch (e) {}
+      window.__ag_quota_tt_hide_timer = null;
+    }
+  }
+
+  function hideQuotaTooltip() {
+    clearQuotaTooltipHideTimer();
+    const qtt = document.getElementById('ag-live-quota-tooltip');
+    if (qtt) qtt.removeAttribute('data-visible');
+    window.__ag_active_quota_badge = null;
+  }
+
+  function scheduleQuotaTooltipHide(delayMs = 120) {
+    clearQuotaTooltipHideTimer();
+    window.__ag_quota_tt_hide_timer = setTimeout(() => {
+      window.__ag_quota_tt_hide_timer = null;
+      const qtt = document.getElementById('ag-live-quota-tooltip');
+      if (qtt) qtt.removeAttribute('data-visible');
+      window.__ag_active_quota_badge = null;
+    }, delayMs);
+  }
+
+  function ensureQuotaTooltip() {
+    let qtt = document.getElementById('ag-live-quota-tooltip');
+    if (qtt && qtt.getAttribute('data-ag-qtt-ver') !== PATCH_VERSION) {
+      try {
+        qtt.remove();
+      } catch (e) {}
+      qtt = null;
+    }
+    if (!qtt && document.body) {
+      qtt = document.createElement('div');
+      qtt.id = 'ag-live-quota-tooltip';
+      qtt.setAttribute('data-ag-qtt-ver', PATCH_VERSION);
+      document.body.appendChild(qtt);
+    } else if (qtt && qtt.parentElement !== document.body && document.body) {
+      document.body.appendChild(qtt);
+    }
+    if (qtt && !qtt.__ag_qtt_bound) {
+      qtt.__ag_qtt_bound = true;
+      qtt.addEventListener('mouseenter', () => {
+        clearQuotaTooltipHideTimer();
+      });
+      qtt.addEventListener('mouseleave', () => {
+        scheduleQuotaTooltipHide(100);
+      });
+    }
+    return qtt;
   }
 
   function getQuotaEl(pill) {
@@ -3934,21 +4010,19 @@
     quotaSpan.setAttribute('data-ag-quota-badge', '1');
     quotaSpan.style.display = 'none';
     pill.appendChild(quotaSpan);
-    pill.addEventListener('mouseenter', () => {
+    span.addEventListener('mouseenter', () => {
+      hideQuotaTooltip();
       clearMetricsTooltipHideTimer();
       const map = isWeakMapInstance(window.__ag_pill_tooltip_map) ? window.__ag_pill_tooltip_map : pillTooltipMap;
-      const baseHtml = map.get(pill);
-      if (!baseHtml) return;
-      const box = pill.closest ? pill.closest('[id="antigravity.agentSidePanelInputBox"], [data-testid="conversation-view"]') : null;
-      const qHtml = MODULES.quotaIndicator !== false ? buildQuotaTooltipSection(pickQuotaForBox(box)) : '';
-      const ttHtml = baseHtml + qHtml;
+      const ttHtml = map.get(pill);
+      if (!ttHtml) return;
       const tt = ensureMetricsTooltip();
       if (!tt) return;
       if (tt.innerHTML !== ttHtml) {
         tt.innerHTML = ttHtml;
       }
       window.__ag_active_tooltip_pill = pill;
-      const r = pill.getBoundingClientRect();
+      const r = span.getBoundingClientRect();
       const ttWidth = Math.min(450, Math.max(370, tt.offsetWidth || 400));
       const left = Math.max(12, Math.min(r.left, window.innerWidth - ttWidth - 16));
       const bottomPx = Math.min(window.innerHeight - r.top + 8, window.innerHeight - (tt.offsetHeight || 220) - 12);
@@ -3956,7 +4030,7 @@
       tt.style.bottom = Math.max(8, bottomPx) + 'px';
       tt.setAttribute('data-visible', '1');
     });
-    pill.addEventListener('mouseleave', () => {
+    span.addEventListener('mouseleave', () => {
       if (window.__ag_active_tooltip_pill !== pill) return;
       const tt = document.getElementById('ag-live-metrics-tooltip');
       if (tt && tt.querySelector && tt.querySelector('.ag-tt-copy-btn')) {
@@ -3964,6 +4038,30 @@
       } else {
         hideMetricsTooltipIfOwner(pill);
       }
+    });
+    quotaSpan.addEventListener('mouseenter', (ev) => {
+      ev.stopPropagation();
+      hideMetricsTooltipIfOwner(pill);
+      clearQuotaTooltipHideTimer();
+      const qHtml = buildQuotaTooltipSection();
+      if (!qHtml) return;
+      const qtt = ensureQuotaTooltip();
+      if (!qtt) return;
+      if (qtt.innerHTML !== qHtml) {
+        qtt.innerHTML = qHtml;
+      }
+      window.__ag_active_quota_badge = quotaSpan;
+      const r = quotaSpan.getBoundingClientRect();
+      const qWidth = Math.min(320, Math.max(250, qtt.offsetWidth || 270));
+      const left = Math.max(12, Math.min(r.left, window.innerWidth - qWidth - 16));
+      const bottomPx = Math.min(window.innerHeight - r.top + 8, window.innerHeight - (qtt.offsetHeight || 200) - 12);
+      qtt.style.left = left + 'px';
+      qtt.style.bottom = Math.max(8, bottomPx) + 'px';
+      qtt.setAttribute('data-visible', '1');
+    });
+    quotaSpan.addEventListener('mouseleave', () => {
+      if (window.__ag_active_quota_badge !== quotaSpan) return;
+      scheduleQuotaTooltipHide(120);
     });
     return pill;
   }
@@ -4183,10 +4281,8 @@
     ttMap.set(pill, nextTooltip);
     if (window.__ag_active_tooltip_pill === pill) {
       const tt = document.getElementById('ag-live-metrics-tooltip');
-      const liveQHtml = MODULES.quotaIndicator !== false ? buildQuotaTooltipSection(pickQuotaForBox(box)) : '';
-      const fullTooltip = nextTooltip + liveQHtml;
-      if (tt && tt.getAttribute('data-visible') === '1' && tt.innerHTML !== fullTooltip) {
-        tt.innerHTML = fullTooltip;
+      if (tt && tt.getAttribute('data-visible') === '1' && tt.innerHTML !== nextTooltip) {
+        tt.innerHTML = nextTooltip;
         if (tt.__ag_copy_feedback_until > Date.now() && tt.__ag_copy_feedback_cmd) {
           const newBtn = tt.querySelector && tt.querySelector('.ag-tt-copy-btn');
           if (

@@ -4091,65 +4091,133 @@ html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ag-live-quot
   border-color: rgba(248, 113, 113, 0.32);
 }
 
-/* Tooltip 配额明细区 */
-#ag-live-metrics-tooltip .ag-tt-quota-section .ag-tt-title {
+/* 隐藏模型选择器底部的“查看用量”与“Google AI Pro 升级方案”广告位 */
+[data-testid="model-selector-view-usage"],
+[data-testid="model-selector-plan-footer"],
+div:has(> [data-testid="model-selector-view-usage"]),
+div:has(> [data-testid="model-selector-plan-footer"]),
+[data-testid="model-selector-panel"] [role="separator"]:has(+ div > [data-testid="model-selector-view-usage"]) {
+  display: none !important;
+}
+
+/* 独立模型配额悬浮卡 (#ag-live-quota-tooltip)，横线进度条与简洁排版 */
+#ag-live-quota-tooltip {
+  position: fixed;
+  z-index: 2147483645;
+  width: 268px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--card, #FFFFFF);
+  color: var(--foreground, #1F1E1D);
+  border: 1px solid var(--card-border, rgba(31, 30, 29, 0.14));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  font-family: var(--font-sans, "Segoe UI", "Microsoft YaHei", sans-serif);
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+#ag-live-quota-tooltip[data-visible="1"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+#ag-live-quota-tooltip .ag-qt-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground, #6B655D);
+  margin-bottom: 8px;
+}
+
+#ag-live-quota-tooltip .ag-qt-group + .ag-qt-group {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, rgba(31, 30, 29, 0.10));
+}
+
+#ag-live-quota-tooltip .ag-qt-group-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--foreground, #1F1E1D);
+  margin-bottom: 6px;
+}
+
+#ag-live-quota-tooltip .ag-qt-row + .ag-qt-row {
+  margin-top: 7px;
+}
+
+#ag-live-quota-tooltip .ag-qt-row-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  margin-bottom: 4px;
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-sub {
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--primary, #D97757);
-  opacity: 0.9;
+#ag-live-quota-tooltip .ag-qt-label {
+  font-size: 11.5px;
+  color: var(--secondary-foreground, #3F3D3A);
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-pri {
-  display: inline-block;
-  margin-left: 5px;
-  padding: 0 4px;
-  border-radius: 4px;
-  font-size: 10px;
-  line-height: 1.4;
-  background: rgba(217, 119, 87, 0.14);
-  color: var(--primary, #D97757);
+#ag-live-quota-tooltip .ag-qt-pct {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground, #1F1E1D);
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-v {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+#ag-live-quota-tooltip .ag-qt-pct[data-level="warn"] {
+  color: #B45309;
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-bar {
-  display: inline-block;
-  width: 52px;
+#ag-live-quota-tooltip .ag-qt-pct[data-level="crit"] {
+  color: #DC2626;
+}
+
+#ag-live-quota-tooltip .ag-qt-bar {
+  width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: rgba(120, 113, 108, 0.18);
+  background: rgba(120, 113, 108, 0.16);
   overflow: hidden;
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-bar > i {
+#ag-live-quota-tooltip .ag-qt-bar > i {
   display: block;
   height: 100%;
   border-radius: 999px;
   background: var(--primary, #D97757);
+  transition: width 220ms ease;
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-v[data-level="warn"] .ag-tt-quota-bar > i {
+#ag-live-quota-tooltip .ag-qt-bar[data-level="warn"] > i {
   background: #D97706;
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-v[data-level="crit"] .ag-tt-quota-bar > i {
+#ag-live-quota-tooltip .ag-qt-bar[data-level="crit"] > i {
   background: #DC2626;
 }
 
-#ag-live-metrics-tooltip .ag-tt-quota-eta {
-  font-size: 11px;
-  opacity: 0.72;
+#ag-live-quota-tooltip .ag-qt-eta {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--muted-foreground, #6B655D);
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) #ag-live-quota-tooltip {
+  background: #FAF9F5 !important;
+  border-color: rgba(166, 66, 41, 0.18) !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) #ag-live-quota-tooltip .ag-qt-bar {
+  background: rgba(166, 66, 41, 0.13) !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) #ag-live-quota-tooltip .ag-qt-bar[data-level="ok"] > i {
+  background: #D97757 !important;
 }
 
 /* Codex 推理等级滑块（适配 Absolutely 及全主题 Tokens） */
@@ -4158,37 +4226,55 @@ html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ag-live-quot
 }
 
 .ces-ag-label,
-.ces-ag-title {
+.ces-ag-title,
+.ces-ag-effort-title {
   color: var(--foreground, #1F1E1D) !important;
 }
 
 .ces-ag-badge,
-.ces-ag-hint {
+.ces-ag-hint,
+.ces-ag-effort-value {
   color: var(--muted-foreground, #6B655D) !important;
 }
 
-[data-testid="orchestrator-effort-bar"] {
-  background: var(--secondary, #F3F1EA) !important;
-  border-color: var(--border, rgba(31, 30, 29, 0.12)) !important;
+.ces-root .ces-track {
+  background: rgba(120, 113, 108, 0.18) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12) !important;
 }
 
-[data-testid="orchestrator-effort-bar"] .ces-ag-thumb {
-  background: var(--card, #FFFFFF) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(217, 119, 87, 0.25) !important;
+.ces-root .ces-fill {
+  background: var(--primary, #D97757) !important;
 }
 
-[data-testid="orchestrator-effort-bar"] button[aria-pressed="true"],
-[data-testid="orchestrator-effort-bar"] button[data-active="true"] {
-  color: var(--primary, #D97757) !important;
-  font-weight: 600 !important;
+.ces-root .ces-energy {
+  background: linear-gradient(90deg, var(--primary, #D97757), #E5987E) !important;
 }
 
-html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) [data-testid="orchestrator-effort-bar"] {
-  background: #F4EFE6 !important;
-  border-color: rgba(166, 66, 41, 0.16) !important;
+.ces-root[data-energy='1'] .ces-track {
+  box-shadow: 0 0 calc(var(--ces-energy, 0) * 10px) rgba(217, 119, 87, 0.35), inset 0 1px 2px rgba(0, 0, 0, 0.12) !important;
 }
 
-html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) [data-testid="orchestrator-effort-bar"] .ces-ag-thumb {
-  background: #FFFFFF !important;
-  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.10), 0 0 0 1px rgba(217, 119, 87, 0.35) !important;
+.ces-ag-effort-row[data-ces-max='true'],
+[data-ces-effort-row='true'][data-ces-max='true'] {
+  box-shadow: inset 0 0 0 1px rgba(217, 119, 87, 0.38) !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ces-root .ces-track {
+  background: #EAE4D9 !important;
+}
+
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ces-root .ces-fill,
+html[data-ag-preset="absolutely"]:not([data-ag-theme-mode="dark"]) .ces-root .ces-energy {
+  background: linear-gradient(90deg, #C96444, #D97757 60%, #E7967A) !important;
+}
+
+:is(html[data-ag-theme-mode="dark"] body, body.dark) #ag-live-quota-tooltip {
+  background: var(--card, #1C1C22);
+  color: var(--foreground, #F2F2F5);
+  border-color: var(--card-border, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+:is(html[data-ag-theme-mode="dark"] body, body.dark) #ag-live-quota-tooltip .ag-qt-bar {
+  background: rgba(255, 255, 255, 0.12);
 }
